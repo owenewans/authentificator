@@ -1,10 +1,50 @@
-.theme-nova {
+html.nova-popup {
   @include nova-tokens;
+  // firefox uses the canvas background to paint the surrounding native panel
+  background-color: var(--nova-surface);
+  color: var(--nova-text);
+
+  &[data-firefox-scheme="dark"] {
+    color-scheme: dark;
+  }
+  &[data-firefox-scheme="light"] {
+    color-scheme: light;
+  }
+
+  &.firefox-popup-colors {
+    @media (forced-colors: none) {
+      --nova-surface: var(--firefox-popup-surface);
+      --nova-text: var(--firefox-popup-text, light-dark(#180e30, #f2f0f8));
+      --nova-border: var(
+        --firefox-popup-border,
+        color-mix(in srgb, var(--nova-text) 24%, var(--nova-surface))
+      );
+      --nova-hover: var(
+        --firefox-popup-hover,
+        color-mix(in srgb, var(--nova-text) 10%, transparent)
+      );
+      --nova-active: var(
+        --firefox-popup-active,
+        color-mix(in srgb, var(--nova-text) 18%, transparent)
+      );
+      --nova-field: color-mix(
+        in srgb,
+        var(--nova-text) 6%,
+        var(--nova-surface)
+      );
+      --nova-accent: var(--nova-text);
+      --nova-accent-hover: var(--nova-text);
+      --nova-on-accent: var(--nova-surface);
+    }
+  }
+}
+
+.theme-nova {
   position: relative;
   width: 100%;
   height: 100%;
-  background: var(--nova-surface);
-  color: var(--nova-text);
+  border-radius: inherit;
+  overflow: clip;
   font: 13px/1.5 var(--nova-font);
   --nova-header-height: 52px;
 
@@ -68,8 +108,8 @@
     color: var(--nova-muted);
 
     svg {
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
       fill: currentColor;
     }
 
@@ -96,7 +136,11 @@
     color: var(--nova-on-accent);
 
     &:hover {
-      background: var(--nova-accent-hover);
+      background: color-mix(
+        in srgb,
+        var(--nova-accent-hover) 88%,
+        var(--nova-surface)
+      );
       color: var(--nova-on-accent);
     }
   }
@@ -337,7 +381,7 @@
     color: var(--nova-muted);
 
     svg {
-      width: 14px;
+      width: 16px;
       fill: currentColor;
     }
   }

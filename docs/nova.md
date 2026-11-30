@@ -1,6 +1,6 @@
 # Authenticator Nova
 
-Nova is the default popup theme in this Firefox build. It follows Firefox's light and dark appearance, uses Acorn colors and spacing, and respects reduced-motion and contrast preferences. The other popup themes remain available in Settings > Preferences > Theme.
+Nova is the default popup theme in this Firefox build. The popup follows Firefox's Light and Dark themes and reads the active theme's popup colors when provided. It uses Firefox icons and respects reduced-motion and contrast preferences. The other popup themes remain available in Settings > Preferences > Theme.
 
 ## install in Firefox
 
@@ -20,3 +20,4 @@ The local build does not include OAuth credentials for Google Drive, Dropbox, or
 - [Acorn desktop design system](https://acorn.firefox.com/latest/desktop/desktop-overview-Bk9yD5aM)
 - [Firefox Nova tokens](https://github.com/mozilla-firefox/firefox/blob/3b7c0ccfd3457e288f7809b2e4f9c0e199c82e0a/toolkit/themes/shared/design-system/dist/tokens-shared.css)
 - [Firefox panel styles](https://github.com/mozilla-firefox/firefox/blob/3b7c0ccfd3457e288f7809b2e4f9c0e199c82e0a/browser/themes/shared/customizableui/panelUI-shared.css)
+- [Firefox icon sources and license](../svg/nova/README.md)

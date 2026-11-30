@@ -5,6 +5,7 @@ import { Vue2Dragula } from "vue2-dragula";
 
 // Components
 import Popup from "./components/Popup.vue";
+import { syncFirefoxTheme } from "./themePalette";
 import CommonComponents from "./components/common/index";
 
 // Other
@@ -32,6 +33,7 @@ async function migrateLocalStorageToBrowserStorage() {
 
 async function init() {
   document.documentElement.lang = chrome.i18n.getUILanguage();
+  const firefoxTheme = syncFirefoxTheme();
   await migrateLocalStorageToBrowserStorage();
   await UserSettings.updateItems();
 
@@ -60,6 +62,8 @@ async function init() {
       style: new Style().getModule(),
     },
   });
+
+  await firefoxTheme;
 
   // Render
   const instance = new Vue({

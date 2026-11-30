@@ -17,17 +17,7 @@
     </button>
     <!-- Search -->
     <div class="under-header" id="search">
-      <svg
-        class="search-icon"
-        aria-hidden="true"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-      >
-        <circle cx="7" cy="7" r="4" />
-        <path d="m10 10 3.5 3.5" stroke-linecap="round" />
-      </svg>
+      <PopupIcon class="search-icon" name="search" />
       <input
         id="searchInput"
         v-model="searchText"
@@ -56,7 +46,7 @@
         v-bind:tabindex="entry === firstVisibleEntry ? 0 : -1"
       />
       <div class="no-entry" v-if="entries.length === 0 && initComplete">
-        <IconKey />
+        <PopupIcon name="key" />
         <p>
           {{ i18n.no_entires }}
           <a href="https://otp.ee/quickstart" target="_blank" rel="noopener">{{
@@ -81,7 +71,7 @@ import { EntryStorage } from "../../models/storage";
 
 import EntryComponent from "./EntryComponent.vue";
 
-import IconKey from "../../../svg/key-solid.svg";
+import PopupIcon from "./PopupIcon.vue";
 
 export default Vue.extend({
   props: { isNova: Boolean },
@@ -189,7 +179,7 @@ export default Vue.extend({
   },
   components: {
     EntryComponent,
-    IconKey,
+    PopupIcon,
   },
 });
 </script>

@@ -11,7 +11,7 @@
         v-on:click="showInfo('AddMethodPage')"
         v-show="isNova || style.isEditing"
       >
-        <IconPlus />
+        <PopupIcon name="add" />
       </button>
       <button
         type="button"
@@ -22,7 +22,7 @@
         v-show="!isNova && !style.isEditing"
         v-on:click="beginCapture()"
       >
-        <IconScan />
+        <PopupIcon name="scan" />
       </button>
       <button
         type="button"
@@ -33,8 +33,8 @@
         v-bind:aria-pressed="style.isEditing"
         v-on:click="editEntry()"
       >
-        <IconCheck v-if="style.isEditing" />
-        <IconPencil v-else />
+        <PopupIcon name="done" v-if="style.isEditing" />
+        <PopupIcon name="edit" v-else />
       </button>
       <button
         type="button"
@@ -45,7 +45,7 @@
         v-on:click="lock()"
         v-show="!style.isEditing && !!defaultEncryption"
       >
-        <IconLock />
+        <PopupIcon name="lock" />
       </button>
       <span
         class="icon"
@@ -57,7 +57,7 @@
           (dropboxToken || driveToken || oneDriveToken) && !style.isEditing
         "
       >
-        <IconSync />
+        <PopupIcon name="sync" />
       </span>
       <button
         type="button"
@@ -68,7 +68,7 @@
         v-on:click="showMenu()"
         v-show="!style.isEditing"
       >
-        <IconCog />
+        <PopupIcon name="menu" />
       </button>
     </div>
   </div>
@@ -78,14 +78,7 @@ import Vue from "vue";
 import { mapState } from "vuex";
 import { getCurrentTab, okToInjectContentScript } from "../../utils";
 
-// Icons
-import IconCog from "../../../svg/cog.svg";
-import IconLock from "../../../svg/lock.svg";
-import IconSync from "../../../svg/sync.svg";
-import IconScan from "../../../svg/scan.svg";
-import IconPencil from "../../../svg/pencil.svg";
-import IconCheck from "../../../svg/check.svg";
-import IconPlus from "../../../svg/plus.svg";
+import PopupIcon from "./PopupIcon.vue";
 import { isFirefox } from "../../browser";
 
 const computedPrototype = [
@@ -197,13 +190,7 @@ export default Vue.extend({
     },
   },
   components: {
-    IconCog,
-    IconLock,
-    IconSync,
-    IconScan,
-    IconPencil,
-    IconCheck,
-    IconPlus,
+    PopupIcon,
   },
 });
 </script>

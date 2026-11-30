@@ -9,7 +9,7 @@
         v-bind:aria-label="i18n.back"
         v-on:click="hideMenu()"
       >
-        <IconArrowLeft />
+        <PopupIcon name="back" />
       </button>
       <h2 class="panel-title">{{ i18n.settings }}</h2>
     </div>
@@ -24,7 +24,7 @@
             target="_blank"
             rel="noopener"
           >
-            <span><component v-bind:is="item.icon" /></span>{{ item.label }}
+            <span><PopupIcon v-bind:name="item.icon" /></span>{{ item.label }}
           </a>
           <button
             v-else
@@ -33,7 +33,7 @@
             class="menu-item"
             v-on:click="item.action()"
           >
-            <span><component v-bind:is="item.icon" /></span>{{ item.label }}
+            <span><PopupIcon v-bind:name="item.icon" /></span>{{ item.label }}
           </button>
         </template>
       </div>
@@ -45,40 +45,20 @@
 import Vue from "vue";
 import { syncTimeWithGoogle } from "../../syncTime";
 
-import IconArrowLeft from "../../../svg/arrow-left.svg";
-import IconInfo from "../../../svg/info.svg";
-import IconExchange from "../../../svg/exchange.svg";
-import IconLock from "../../../svg/lock.svg";
-import IconSync from "../../../svg/sync.svg";
-import IconWrench from "../../../svg/wrench.svg";
-import IconAdvisor from "../../../svg/lightbulb.svg";
-import IconComments from "../../../svg/comments.svg";
-import IconGlobe from "../../../svg/globe.svg";
-import IconCode from "../../../svg/code.svg";
-import IconClipboardCheck from "../../../svg/clipboard-check.svg";
+import PopupIcon, { PopupIconName } from "./PopupIcon.vue";
 import { isSafari } from "../../browser";
 import { UserSettings } from "../../models/settings";
 
 interface MenuItem {
   label: string;
-  icon: string;
+  icon: PopupIconName;
   href?: string;
   action?: () => void;
 }
 
 export default Vue.extend({
   components: {
-    IconArrowLeft,
-    IconInfo,
-    IconExchange,
-    IconLock,
-    IconSync,
-    IconWrench,
-    IconAdvisor,
-    IconComments,
-    IconGlobe,
-    IconCode,
-    IconClipboardCheck,
+    PopupIcon,
   },
   computed: {
     version: function () {
@@ -89,58 +69,58 @@ export default Vue.extend({
         [
           {
             label: this.i18n.advisor,
-            icon: "IconAdvisor",
+            icon: "advisor",
             action: () => this.showInfo("AdvisorPage"),
           },
           {
             label: this.i18n.permissions,
-            icon: "IconClipboardCheck",
+            icon: "permissions",
             href: "permissions.html",
           },
         ],
         [
           {
             label: this.i18n.backup,
-            icon: "IconExchange",
+            icon: "backup",
             action: () => this.showInfo("BackupPage"),
           },
           {
             label: this.i18n.security,
-            icon: "IconLock",
+            icon: "lock",
             action: () => this.showInfo("SetPasswordPage"),
           },
           ...(!isSafari
             ? [
                 {
                   label: this.i18n.sync_clock,
-                  icon: "IconSync",
+                  icon: "sync" as const,
                   action: this.syncClock,
                 },
               ]
             : []),
           {
             label: this.i18n.resize_popup_page,
-            icon: "IconWrench",
+            icon: "preferences",
             action: () => this.showInfo("PreferencesPage"),
           },
         ],
         [
           {
             label: this.i18n.feedback,
-            icon: "IconComments",
+            icon: "feedback",
             action: this.openHelp,
           },
           {
             label: this.i18n.translate,
-            icon: "IconGlobe",
+            icon: "translate",
             href: "https://otp.ee/translate",
           },
           {
             label: this.i18n.source,
-            icon: "IconCode",
+            icon: "source",
             href: "https://otp.ee/sourcecode",
           },
-          { label: this.i18n.about, icon: "IconInfo", href: "licenses.html" },
+          { label: this.i18n.about, icon: "info", href: "licenses.html" },
         ],
       ];
     },

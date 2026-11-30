@@ -10,7 +10,7 @@
         v-bind:aria-label="i18n.back"
         v-on:click="hideInfo()"
       >
-        <IconArrowLeft />
+        <PopupIcon name="back" />
       </button>
       <h2 class="panel-title">{{ title }}</h2>
     </div>
@@ -20,7 +20,7 @@
 <script lang="ts">
 import Vue from "vue";
 
-import IconArrowLeft from "../../../svg/arrow-left.svg";
+import PopupIcon from "./PopupIcon.vue";
 
 import AddAccountPage from "./AddAccountPage.vue";
 import AddMethodPage from "./AddMethodPage.vue";
@@ -61,7 +61,7 @@ export default Vue.extend({
     },
   },
   components: {
-    IconArrowLeft,
+    PopupIcon,
     AddAccountPage,
     AddMethodPage,
     SetPasswordPage,

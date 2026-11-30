@@ -94,7 +94,11 @@ export default Vue.extend({
       return "main";
     },
   },
+  mounted() {
+    this.updateThemeClass(this.$store.state.menu.theme);
+  },
   watch: {
+    theme: "updateThemeClass",
     activeLayer(layer: string, previous: string) {
       const active = document.activeElement;
       if (active instanceof HTMLElement && active !== document.body) {
@@ -123,6 +127,9 @@ export default Vue.extend({
     },
   },
   methods: {
+    updateThemeClass(theme: string) {
+      document.documentElement.classList.toggle("nova-popup", theme === "nova");
+    },
     closeLayer(event: KeyboardEvent) {
       if (this.activeLayer === "qr") this.hideQr();
       else if (this.activeLayer === "alert") {

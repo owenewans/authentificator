@@ -57,6 +57,7 @@ fi
 postCompile () {
     mkdir $1
     cp -r dist css images _locales LICENSE view $1
+    cp -r svg/nova "$1/nova-icons"
 
     if [[ $PLATFORM == "test" ]]; then
         cp manifests/manifest-$1-testing.json $1/manifest.json

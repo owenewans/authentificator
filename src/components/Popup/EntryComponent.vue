@@ -54,9 +54,9 @@
         v-bind:aria-label="i18n.remove"
         v-on:click="removeEntry(entry)"
       >
-        <IconMinusCircle />
+        <PopupIcon name="delete" />
       </button>
-      <div class="movehandle" aria-hidden="true"><IconBars /></div>
+      <div class="movehandle" aria-hidden="true"><PopupIcon name="move" /></div>
     </template>
     <template v-if="!style.isEditing">
       <div class="sector" v-if="!isCounter && sectorStart" aria-hidden="true">
@@ -84,7 +84,7 @@
         v-bind:aria-label="i18n.next_code"
         v-on:click="nextCode(entry)"
       >
-        <IconRedo />
+        <PopupIcon name="next" />
       </button>
       <button
         type="button"
@@ -94,7 +94,7 @@
         v-bind:aria-label="i18n.show_qr"
         v-on:click="showQr(entry)"
       >
-        <IconQr />
+        <PopupIcon name="qr" />
       </button>
       <button
         type="button"
@@ -104,7 +104,7 @@
         v-bind:aria-pressed="entry.pinned"
         v-on:click="pin(entry)"
       >
-        <IconPin />
+        <PopupIcon name="pin" />
       </button>
     </template>
   </div>
@@ -117,11 +117,7 @@ import { OTPEntry, OTPType, CodeState, OTPAlgorithm } from "../../models/otp";
 import { EntryStorage } from "../../models/storage";
 import { getCurrentTab, okToInjectContentScript } from "../../utils";
 
-import IconMinusCircle from "../../../svg/minus-circle.svg";
-import IconRedo from "../../../svg/redo.svg";
-import IconQr from "../../../svg/qrcode.svg";
-import IconBars from "../../../svg/bars.svg";
-import IconPin from "../../../svg/pin.svg";
+import PopupIcon from "./PopupIcon.vue";
 
 const computedPrototype = [
   mapState("accounts", [
@@ -274,11 +270,7 @@ export default Vue.extend({
     },
   },
   components: {
-    IconMinusCircle,
-    IconRedo,
-    IconQr,
-    IconBars,
-    IconPin,
+    PopupIcon,
   },
 });
 

@@ -17,10 +17,14 @@
     "128": "images/icon128.png"
   },
   "action": {
-    "default_icon": {
-      "19": "images/icon19.png",
-      "38": "images/icon38.png"
-    },
+    "default_icon": "nova-icons/toolbar-dark.svg",
+    "theme_icons": [
+      {
+        "light": "nova-icons/toolbar-light.svg",
+        "dark": "nova-icons/toolbar-dark.svg",
+        "size": 16
+      }
+    ],
     "default_title": "Authenticator Nova",
     "default_popup": "view/popup.html"
   },
