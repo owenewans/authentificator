@@ -1,6 +1,6 @@
 <template>
   <div>
-    <p style="margin: 10px 20px 20px 20px">
+    <p class="import_qr_info">
       {{ i18n.import_backup_qr_in_batches }}
     </p>
     <a-file-input

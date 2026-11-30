@@ -1,4 +1,5 @@
 import Vue from "vue";
+import { isFirefox } from "./browser";
 import ImportView from "./components/Import.vue";
 import CommonComponents from "./components/common/index";
 import { loadI18nMessages } from "./store/i18n";
@@ -9,6 +10,9 @@ import { getOTPAuthPerLineFromOPTAuthMigration } from "./models/migration";
 import * as CryptoJS from "crypto-js";
 
 async function init() {
+  document.documentElement.classList.toggle("firefox-nova", isFirefox);
+  document.documentElement.lang = chrome.i18n.getUILanguage();
+
   // i18n
   Vue.prototype.i18n = await loadI18nMessages();
 
@@ -40,7 +44,9 @@ async function init() {
 
   // Set title
   try {
-    document.title = instance.i18n.extName;
+    document.title = isFirefox
+      ? instance.i18n.import_backup
+      : instance.i18n.extName;
   } catch (e) {
     console.error(e);
   }

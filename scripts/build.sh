@@ -7,10 +7,9 @@
 #   'chrome', 'firefox', 'edge', 'test', or 'prod'
 
 PLATFORM=$1
-REMOTE=$(git config --get remote.origin.url)
 CREDS=$(cat ./src/models/credentials.ts | tr -d '\n')
 CREDREGEX='^.*".+".*".+".*".+".*".+".*".+".*$'
-STYLEFILES="./src/* ./src/**/* ./src/**/**/* ./src/**/**/**/* ./sass/*.scss"
+STYLEFILES=("src/**/*.{ts,vue}" "sass/*.scss")
 set -e
 
 if [[ $PLATFORM != "chrome" ]] && [[ $PLATFORM != "firefox" ]] && [[ $PLATFORM != "edge" ]] && [[ $PLATFORM != "prod" ]] && [[ $PLATFORM != "test" ]]; then
@@ -22,11 +21,7 @@ echo "Removing old build files..."
 rm -rf build dist
 rm -rf firefox chrome edge release test
 echo "Checking style..."
-if ./node_modules/.bin/prettier --check $STYLEFILES 1> /dev/null ; then
-    true
-else
-    ./node_modules/.bin/prettier --check $STYLEFILES --write
-fi
+./node_modules/.bin/prettier --check "${STYLEFILES[@]}"
 
 ./node_modules/.bin/eslint . --ext .js,.ts
 
@@ -39,30 +34,19 @@ if ! [[ $CREDS =~ $CREDREGEX ]] ; then
     fi
 fi
 
-if ! [[ $REMOTE = *"https://github.com/Authenticator-Extension/Authenticator.git"* || $REMOTE = *"git@github.com:Authenticator-Extension/Authenticator.git"* || $CI ]] ; then
-    echo
-    echo -e "\e[7m\033[33mNotice\033[0m"
-    echo
-    echo -e "Thanks for forking Authenticator! If you plan on redistributing your own version of Authenticator please generate your own API keys and put them in ./src/models/credentials.ts and ./manifest-chrome.json"
-    echo "Clear this warning by commenting it out in ./scripts/build.sh"
-    echo
-    read -rsp $'Press any key to continue...\n' -n1 key
-    echo
-fi
-
 echo "Compiling..."
 if [[ $PLATFORM = "prod" ]]; then
     ./node_modules/webpack-cli/bin/cli.js --config webpack.prod.js
 elif [[ $PLATFORM = "test" ]]; then
     ./node_modules/webpack-cli/bin/cli.js --config webpack.dev.js
-    ./node_modules/.bin/tsc --target ES2015 --esModuleInterop --moduleResolution nodenext --module commonjs scripts/test-runner.ts
+    ./node_modules/.bin/tsc --target ES2015 --esModuleInterop --moduleResolution nodenext --module nodenext scripts/test-runner.ts
 else
     ./node_modules/webpack-cli/bin/cli.js
 fi
 ./node_modules/sass/sass.js sass:css
 cp ./sass/DroidSansMono.woff2 ./sass/mocha.css ./css/
 
-if [[ $PLATFORM = "prod" ]]; then
+if [[ $PLATFORM = "prod" || $PLATFORM = "firefox" ]]; then
     echo "Generating licenses file..."
     ./node_modules/.bin/npm-license-generator \
         --out-path ./view/licenses.html \

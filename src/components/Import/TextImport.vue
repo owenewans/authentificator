@@ -1,7 +1,9 @@
 <template>
-  <div>
+  <div class="import_text">
     <div class="import_code">
+      <label for="backup-code">{{ i18n.import_backup_code }}</label>
       <textarea
+        id="backup-code"
         spellcheck="false"
         v-model="importCode"
         placeholder="otpauth://totp/...
@@ -14,12 +16,15 @@ otpauth://hotp/...
       <input type="checkbox" id="encryptedCode" v-model="importEncrypted" />
       <label for="encryptedCode">{{ i18n.encrypted }}</label>
     </div>
-    <a-text-input
-      :label="i18n.phrase"
-      v-model="importPassphrase"
-      type="password"
-      v-show="importEncrypted"
-    />
+    <div v-show="importEncrypted" class="import_text_passphrase">
+      <label for="backup-passphrase">{{ i18n.phrase }}</label>
+      <input
+        id="backup-passphrase"
+        class="input"
+        v-model="importPassphrase"
+        type="password"
+      />
+    </div>
     <a-button @click="importBackupCode()">
       {{ i18n.import_backup_code }}
     </a-button>

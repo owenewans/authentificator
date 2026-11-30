@@ -2,6 +2,7 @@
   <div>
     <label>{{ label }}</label>
     <input
+      :aria-label="label"
       :type="type ? type : 'text'"
       class="input"
       :value="value"

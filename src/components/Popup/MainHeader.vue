@@ -1,73 +1,75 @@
 <template>
-  <div class="header">
-    <span v-on:dblclick="popOut()">{{ i18n.extName }}</span>
-    <div v-show="!isPopup()">
-      <div
-        class="icon"
-        id="i-menu"
-        v-bind:title="i18n.settings"
-        v-on:click="showMenu()"
-        v-show="!style.isEditing"
-      >
-        <IconCog />
-      </div>
-      <div
+  <div class="header main-header">
+    <span class="panel-title" v-on:dblclick="popOut()">{{ i18n.extName }}</span>
+    <div class="toolbar-actions" v-show="isNova || !isPopup()">
+      <button
+        type="button"
         class="icon"
         id="i-plus"
         v-bind:title="i18n.add_code"
+        v-bind:aria-label="i18n.add_code"
         v-on:click="showInfo('AddMethodPage')"
-        v-show="style.isEditing"
+        v-show="isNova || style.isEditing"
       >
         <IconPlus />
-      </div>
-      <div
+      </button>
+      <button
+        type="button"
+        class="icon"
+        id="i-qr"
+        v-bind:title="i18n.add_qr"
+        v-bind:aria-label="i18n.add_qr"
+        v-show="!isNova && !style.isEditing"
+        v-on:click="beginCapture()"
+      >
+        <IconScan />
+      </button>
+      <button
+        type="button"
+        class="icon"
+        id="i-edit"
+        v-bind:title="style.isEditing ? i18n.done : i18n.edit"
+        v-bind:aria-label="i18n.edit"
+        v-bind:aria-pressed="style.isEditing"
+        v-on:click="editEntry()"
+      >
+        <IconCheck v-if="style.isEditing" />
+        <IconPencil v-else />
+      </button>
+      <button
+        type="button"
         class="icon"
         id="i-lock"
         v-bind:title="i18n.lock"
+        v-bind:aria-label="i18n.lock"
         v-on:click="lock()"
         v-show="!style.isEditing && !!defaultEncryption"
       >
         <IconLock />
-      </div>
-      <div
+      </button>
+      <span
         class="icon"
         id="i-sync"
         v-bind:style="{
-          left: !!defaultEncryption ? '70px' : '45px',
+          left: !isNova && (!!defaultEncryption ? '70px' : '45px'),
         }"
         v-show="
           (dropboxToken || driveToken || oneDriveToken) && !style.isEditing
         "
       >
         <IconSync />
-      </div>
-      <div
+      </span>
+      <button
+        type="button"
         class="icon"
-        id="i-qr"
-        v-bind:title="i18n.add_qr"
+        id="i-menu"
+        v-bind:title="i18n.settings"
+        v-bind:aria-label="i18n.settings"
+        v-on:click="showMenu()"
         v-show="!style.isEditing"
-        v-on:click="beginCapture()"
       >
-        <IconScan />
-      </div>
-      <div
-        class="icon"
-        id="i-edit"
-        v-bind:title="i18n.edit"
-        v-if="!style.isEditing"
-        v-on:click="editEntry()"
-      >
-        <IconPencil />
-      </div>
-      <div
-        class="icon"
-        id="i-edit"
-        v-bind:title="i18n.edit"
-        v-else
-        v-on:click="editEntry()"
-      >
-        <IconCheck />
-      </div>
+        <IconCog />
+      </button>
     </div>
   </div>
 </template>
@@ -99,6 +101,7 @@ for (const module of computedPrototype) {
 }
 
 export default Vue.extend({
+  props: { isNova: Boolean },
   computed,
   methods: {
     isPopup() {

@@ -139,7 +139,9 @@ export default Vue.extend({
       await entry.create();
       await this.$store.dispatch("accounts/addCode", entry);
       this.$store.commit("style/hideInfo");
-      this.$store.commit("style/toggleEdit");
+      if (this.$store.state.style.style.isEditing) {
+        this.$store.commit("style/toggleEdit");
+      }
 
       const codes = document.getElementById("codes");
       if (codes) {

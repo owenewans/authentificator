@@ -1,0 +1,35 @@
+// desktop nova colors and dimensions from firefox's acorn token set
+@mixin nova-tokens {
+  color-scheme: light dark;
+  --nova-font: system-ui, sans-serif;
+  --nova-surface: light-dark(#fff, #171519);
+  --nova-text: light-dark(#180e30, #f2f0f8);
+  --nova-muted: color-mix(in srgb, var(--nova-text) 69%, var(--nova-surface));
+  --nova-hover: light-dark(#75669f26, #b6aad926);
+  --nova-active: light-dark(#75669f40, #b6aad940);
+  --nova-border: light-dark(#d6d5da, #3f3e42);
+  --nova-field: light-dark(#f7f6fb, #252428);
+  --nova-accent: light-dark(#764edd, #b89cff);
+  --nova-accent-hover: light-dark(#5939a8, #d4c1ff);
+  --nova-on-accent: light-dark(#fff, #252428);
+  --nova-danger: light-dark(#c52d4f, #ffb6bf);
+  --nova-radius: 16px;
+  --nova-control-radius: 24px;
+
+  @media (prefers-contrast: more) {
+    --nova-muted: var(--nova-text);
+    --nova-border: var(--nova-text);
+  }
+
+  @media (forced-colors: active) {
+    --nova-surface: Canvas;
+    --nova-text: CanvasText;
+    --nova-muted: CanvasText;
+    --nova-border: ButtonText;
+    --nova-field: Field;
+    --nova-accent: Highlight;
+    --nova-accent-hover: Highlight;
+    --nova-on-accent: HighlightText;
+    --nova-danger: CanvasText;
+  }
+}

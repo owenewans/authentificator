@@ -1,4 +1,28 @@
 {
+  "back": {
+    "message": "Назад"
+  },
+  "done": {
+    "message": "Готово"
+  },
+  "copy_code": {
+    "message": "Скопировать код"
+  },
+  "show_qr": {
+    "message": "Показать QR-код"
+  },
+  "pin_account": {
+    "message": "Закрепить аккаунт"
+  },
+  "unpin_account": {
+    "message": "Открепить аккаунт"
+  },
+  "next_code": {
+    "message": "Создать следующий код"
+  },
+  "no_matches": {
+    "message": "Нет подходящих аккаунтов"
+  },
   "extName": {
     "message": "Аутентификатор",
     "description": "Extension Name."

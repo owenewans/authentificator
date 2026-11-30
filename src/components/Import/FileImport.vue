@@ -9,12 +9,17 @@
     />
     <div class="import_file_passphrase" v-else>
       <p class="error_password">{{ i18n.passphrase_info }}</p>
-      <a-text-input
-        :label="i18n.phrase"
-        type="password"
-        @enter="readFilePassphrase = true"
-        v-model="importFilePassphrase"
-      />
+      <div>
+        <label for="file-passphrase">{{ i18n.phrase }}</label>
+        <input
+          id="file-passphrase"
+          class="input"
+          type="password"
+          ref="filePassphrase"
+          @keyup.enter="readFilePassphrase = true"
+          v-model="importFilePassphrase"
+        />
+      </div>
       <a-button @click="readFilePassphrase = true">{{ i18n.ok }}</a-button>
     </div>
   </div>
@@ -22,6 +27,7 @@
 <script lang="ts">
 import * as CryptoJS from "crypto-js";
 import Vue from "vue";
+import { isFirefox } from "../../browser";
 import {
   decryptBackupData,
   getEntryDataFromOTPAuthPerLine,
@@ -36,6 +42,21 @@ export default Vue.extend({
       readFilePassphrase: false,
       importFilePassphrase: "",
     };
+  },
+  watch: {
+    getFilePassphrase(show: boolean) {
+      if (isFirefox) {
+        this.$nextTick(() => {
+          if (show) {
+            (this.$refs.filePassphrase as
+              | HTMLInputElement
+              | undefined)?.focus();
+          } else {
+            this.$el.querySelector<HTMLInputElement>("#import_file")?.focus();
+          }
+        });
+      }
+    },
   },
   methods: {
     importFile(event: Event, closeWindow: Boolean) {

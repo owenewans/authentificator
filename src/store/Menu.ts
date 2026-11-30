@@ -1,10 +1,21 @@
-import { isSafari } from "../browser";
+import { isFirefox, isSafari } from "../browser";
 import { UserSettings } from "../models/settings";
 import { ManagedStorage } from "../models/storage";
 
 export class Menu implements Module {
   async getModule() {
     await UserSettings.updateItems();
+
+    const theme = UserSettings.items.theme;
+    const supportedThemes = [
+      "normal",
+      "dark",
+      "simple",
+      "compact",
+      "accessibility",
+      "flat",
+    ];
+    if (isFirefox) supportedThemes.push("nova");
 
     const menuState = {
       state: {
@@ -13,7 +24,14 @@ export class Menu implements Module {
         useAutofill: UserSettings.items.autofill === true,
         smartFilter: UserSettings.items.smartFilter === true,
         enableContextMenu: UserSettings.items.enableContextMenu === true,
-        theme: UserSettings.items.theme || (isSafari ? "flat" : "normal"),
+        theme:
+          theme && supportedThemes.includes(theme)
+            ? theme
+            : isFirefox
+            ? "nova"
+            : isSafari
+            ? "flat"
+            : "normal",
         autolock: Number(UserSettings.items.autolock) || 30,
         backupDisabled: await ManagedStorage.get("disableBackup", false),
         exportDisabled: await ManagedStorage.get("disableExport", false),
@@ -68,10 +86,9 @@ export class Menu implements Module {
   }
 
   private resize(zoom: number) {
-    if (zoom !== 100) {
-      document.body.style.marginBottom = 480 * (zoom / 100 - 1) + "px";
-      document.body.style.marginRight = 320 * (zoom / 100 - 1) + "px";
-      document.body.style.transform = "scale(" + zoom / 100 + ")";
-    }
+    const scale = zoom / 100;
+    document.body.style.marginBottom = 480 * (scale - 1) + "px";
+    document.body.style.marginRight = 320 * (scale - 1) + "px";
+    document.body.style.transform = scale === 1 ? "" : `scale(${scale})`;
   }
 }

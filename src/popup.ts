@@ -31,6 +31,7 @@ async function migrateLocalStorageToBrowserStorage() {
 }
 
 async function init() {
+  document.documentElement.lang = chrome.i18n.getUILanguage();
   await migrateLocalStorageToBrowserStorage();
   await UserSettings.updateItems();
 
@@ -88,9 +89,6 @@ async function init() {
     instance.$store.commit("accounts/initComplete");
   }
 
-  // Auto focus on first entry
-  document.querySelector<HTMLAnchorElement>("a.entry[tabindex='0']")?.focus();
-
   // Set document title
   try {
     document.title = instance.i18n.extName;
@@ -131,28 +129,24 @@ async function init() {
     return;
   }, 5000);
 
-  // Open search if '/' is pressed
-  document.addEventListener(
-    "keyup",
-    (e) => {
-      if (e.key === "/") {
-        if (instance.$store.getters["style/isMenuShown"]) {
-          return;
-        }
-        instance.$store.commit("accounts/stopFilter");
-        // It won't focus the texfield if vue unhides the div
-        instance.$store.commit("accounts/showSearch");
-        const searchDiv = document.getElementById("search");
-        const searchInput = document.getElementById("searchInput");
-        if (!searchInput || !searchDiv) {
-          return;
-        }
-        searchDiv.style.display = "block";
-        searchInput.focus();
-      }
-    },
-    false
-  );
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key !== "/" ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.metaKey ||
+      instance.$store.getters["style/isMenuShown"] ||
+      (event.target instanceof HTMLElement &&
+        (event.target.matches("input, textarea, select") ||
+          event.target.isContentEditable))
+    ) {
+      return;
+    }
+    event.preventDefault();
+    instance.$store.commit("accounts/stopFilter");
+    instance.$store.commit("accounts/showSearch");
+    instance.$nextTick(() => document.getElementById("searchInput")?.focus());
+  });
 
   // Show search box if more than 10 entries
   if (

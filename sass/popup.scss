@@ -1,4 +1,5 @@
 @import "ui";
+@import "nova-tokens";
 
 // Structure
 
@@ -27,8 +28,38 @@ body {
   }
 }
 
-.hideoutline * {
-  outline: none !important;
+button:where(.icon, .entry-copy, .counter, .pin, .showqr, .deleteAction, .menu-item, #filter, #qr) {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.entry-copy {
+  display: block;
+  width: 100%;
+  text-align: start;
+
+  span {
+    display: block;
+  }
+}
+
+#qr:focus-visible {
+  outline-offset: -4px;
+}
+
+.panel-title {
+  font-size: inherit;
+}
+
+.info-header .panel-title,
+.search-icon,
+.sector-track {
+  display: none;
 }
 
 svg {
@@ -169,17 +200,10 @@ svg {
     }
   }
 
-  #searchHint {
-    position: absolute;
-    top: -1px;
-    right: 0px;
-    padding-right: 10px;
-    display: grid;
-    grid-template-rows: 4.5px 15px 4.5px;
-    grid-template-columns: 15px;
-  }
-
   #searchHintBorder {
+    position: absolute;
+    inset: 3px 8px auto auto;
+    width: 15px;
     @include themify($themes) {
       color: themed("white-1");
       background: themed("grey-search");
@@ -251,17 +275,6 @@ svg {
       left: -1000px;
       opacity: 0;
     }
-  }
-
-  &.filter .entry[filtered],
-  &.search .entry[notSearched] {
-    height: 0;
-    margin: 0;
-    padding: 0;
-    opacity: 0;
-    border: none;
-    overflow: hidden;
-    position: absolute;
   }
 
   &.filter #filter,
@@ -430,7 +443,8 @@ svg {
     right: 35px;
   }
 
-  &:hover {
+  &:hover,
+  &:focus-within {
     .showqr,
     .pin {
       opacity: 1;
@@ -755,7 +769,7 @@ svg {
         margin-bottom: 5px;
       }
 
-      p {
+      .menu-item {
         margin-bottom: 5px !important;
       }
 
@@ -867,7 +881,10 @@ svg {
       background: themed("white-1");
     }
 
-    p {
+    .menu-item {
+      width: 100%;
+      text-align: start;
+      text-decoration: none;
       position: relative;
       padding: 10px;
       font-size: 16px;
@@ -1175,7 +1192,7 @@ svg {
     }
   }
 
-  a.entry {
+  .entry {
     border-bottom: #eee 1px solid !important;
   }
 
@@ -1216,7 +1233,7 @@ svg {
 
   #menu {
     .menuList {
-      p:hover {
+      .menu-item:hover {
         color: black;
 
         svg {
@@ -1334,7 +1351,7 @@ svg {
         border: #f5f4f7 1px solid;
         background: white;
 
-        p {
+        .menu-item {
           color: #727272;
 
           &:not(:last-child) {
@@ -1367,3 +1384,5 @@ svg {
     }
   }
 }
+
+@import "nova-popup";

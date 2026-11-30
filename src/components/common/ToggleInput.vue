@@ -2,6 +2,7 @@
   <div class="control-group">
     <label class="combo-label">{{ label }}</label>
     <input
+      :aria-label="label"
       class="checkbox"
       type="checkbox"
       :checked="checked"

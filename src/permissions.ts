@@ -1,5 +1,6 @@
 // Vue
 import Vue from "vue";
+import { isFirefox } from "./browser";
 import Vuex from "vuex";
 
 // Components
@@ -11,6 +12,9 @@ import { loadI18nMessages } from "./store/i18n";
 import { Permissions } from "./store/Permissions";
 
 async function init() {
+  document.documentElement.classList.toggle("firefox-nova", isFirefox);
+  document.documentElement.lang = chrome.i18n.getUILanguage();
+
   // i18n
   Vue.prototype.i18n = await loadI18nMessages();
 
@@ -36,7 +40,9 @@ async function init() {
 
   // Set title
   try {
-    document.title = instance.i18n.extName;
+    document.title = isFirefox
+      ? instance.i18n.permissions
+      : instance.i18n.extName;
   } catch (e) {
     console.error(e);
   }

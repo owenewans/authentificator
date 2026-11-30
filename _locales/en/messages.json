@@ -1,4 +1,28 @@
 {
+  "back": {
+    "message": "Back"
+  },
+  "done": {
+    "message": "Done"
+  },
+  "copy_code": {
+    "message": "Copy code"
+  },
+  "show_qr": {
+    "message": "Show QR code"
+  },
+  "pin_account": {
+    "message": "Pin account"
+  },
+  "unpin_account": {
+    "message": "Unpin account"
+  },
+  "next_code": {
+    "message": "Generate next code"
+  },
+  "no_matches": {
+    "message": "No matching accounts"
+  },
   "extName": {
     "message": "Authenticator",
     "description": "Extension Name."

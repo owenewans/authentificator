@@ -8,13 +8,7 @@ import Vuex, { Store } from "vuex";
 import { loadI18nMessages } from "../../../store/i18n";
 import MenuPage from "../../../components/Popup/MenuPage.vue";
 
-import { Style } from "../../../store/Style";
-import { Accounts } from "../../../store/Accounts";
-import { Backup } from "../../../store/Backup";
-import { CurrentView } from "../../../store/CurrentView";
 import { Menu } from "../../../store/Menu";
-import { Notification } from "../../../store/Notification";
-import { Qr } from "../../../store/Qr";
 
 import chrome from "sinon-chrome";
 
@@ -58,10 +52,15 @@ describe("MenuPage", () => {
     });
   });
 
-  const clickMenuPageButtonByTitle = async (
-    wrapper: Wrapper<any>,
-    title: string
-  ) => wrapper.find(`*[title='${title}']`).trigger("click");
+  const clickFeedback = async () => {
+    const button = wrapper
+      .findAll("button.menu-item")
+      .wrappers.find(
+        (button) => button.text() === localVue.prototype.i18n.feedback
+      );
+    assert.exists(button);
+    await button?.trigger("click");
+  };
 
   describe("feedback button", () => {
     // mocks the user agent for testing purposes
@@ -87,7 +86,7 @@ describe("MenuPage", () => {
       mockUserAgent(
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)"
       );
-      await clickMenuPageButtonByTitle(wrapper, "Feedback");
+      await clickFeedback();
       assert.ok(
         chrome.tabs.create.withArgs({ url: "https://otp.ee/chromeissues" })
           .calledOnce,
@@ -99,7 +98,7 @@ describe("MenuPage", () => {
       mockUserAgent(
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.74 Safari/537.36 Edg/79.0.309.43"
       );
-      await clickMenuPageButtonByTitle(wrapper, "Feedback");
+      await clickFeedback();
       assert.ok(
         chrome.tabs.create.withArgs({ url: "https://otp.ee/edgeissues" })
           .calledOnce,
@@ -111,7 +110,7 @@ describe("MenuPage", () => {
       mockUserAgent(
         "Mozilla/5.0 (Windows NT x.y; rv:10.0) Gecko/20100101 Firefox/10.0"
       );
-      await clickMenuPageButtonByTitle(wrapper, "Feedback");
+      await clickFeedback();
       assert.ok(
         chrome.tabs.create.withArgs({ url: "https://otp.ee/firefoxissues" })
           .calledOnce,
@@ -121,7 +120,7 @@ describe("MenuPage", () => {
 
     it("should open a new tab to the Chrome help page when the feedback button is clicked and the user agent is unknown", async () => {
       mockUserAgent("Unknown");
-      await clickMenuPageButtonByTitle(wrapper, "Feedback");
+      await clickFeedback();
       assert.ok(
         chrome.tabs.create.withArgs({ url: "https://otp.ee/chromeissues" })
           .called,
@@ -138,13 +137,7 @@ describe("MenuPage", () => {
 
           store = new Vuex.Store({
             modules: {
-              backup: await new Backup().getModule(),
-              currentView: new CurrentView().getModule(),
-              notification: new Notification().getModule(),
-              qr: new Qr().getModule(),
-              style: new Style().getModule(),
               menu: await new Menu().getModule(),
-              accounts: await new Accounts().getModule(),
             },
           });
 
@@ -160,7 +153,7 @@ describe("MenuPage", () => {
       });
 
       it("should open a new tab to the page specified in ManagedStorage", async () => {
-        await clickMenuPageButtonByTitle(wrapper, "Feedback");
+        await clickFeedback();
         assert.ok(
           chrome.tabs.create.withArgs({ url: "https://authenticator.cc" })
             .called,
@@ -172,7 +165,7 @@ describe("MenuPage", () => {
 
   describe("extension version", () => {
     it("should be displayed", () => {
-      assert.equal(wrapper.find("#version").text(), "Version 1.2.3");
+      assert.equal(wrapper.find("#version").text(), "1.2.3");
     });
   });
 });

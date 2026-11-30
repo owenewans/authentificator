@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "__MSG_extName__",
-  "short_name": "__MSG_extShortName__",
+  "name": "Authenticator Nova",
+  "short_name": "Authenticator Nova",
   "version": "8.0.2",
   "default_locale": "en",
   "description": "__MSG_extDesc__",
   "browser_specific_settings": {
     "gecko": {
-      "id": "authenticator@mymindstorm",
+      "id": "authentificator@owenewans.org",
       "strict_min_version": "126.0"
     }
   },
@@ -21,7 +21,7 @@
       "19": "images/icon19.png",
       "38": "images/icon38.png"
     },
-    "default_title": "__MSG_extShortName__",
+    "default_title": "Authenticator Nova",
     "default_popup": "view/popup.html"
   },
   "background": {

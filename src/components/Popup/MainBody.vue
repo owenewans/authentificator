@@ -1,89 +1,114 @@
 <template>
   <div
     id="codes"
-    v-bind:class="{ filter: shouldFilter && filter, search: showSearch }"
+    v-bind:class="{
+      filter: shouldFilter && filter,
+      search: showSearch || (isNova && entries.length),
+    }"
   >
     <!-- Filter -->
-    <div class="under-header" id="filter" v-on:click="clearFilter()">
+    <button
+      type="button"
+      class="under-header"
+      id="filter"
+      v-on:click="clearFilter()"
+    >
       {{ i18n.show_all_entries }}
-    </div>
+    </button>
     <!-- Search -->
     <div class="under-header" id="search">
+      <svg
+        class="search-icon"
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+      >
+        <circle cx="7" cy="7" r="4" />
+        <path d="m10 10 3.5 3.5" stroke-linecap="round" />
+      </svg>
       <input
         id="searchInput"
         v-model="searchText"
         v-bind:placeholder="i18n.search"
-        type="text"
-        tabindex="-1"
+        v-bind:aria-label="i18n.search"
+        type="search"
       />
-      <div id="searchHint" v-if="searchText === ''">
-        <div></div>
-        <div id="searchHintBorder">/</div>
-        <div></div>
-      </div>
+      <kbd id="searchHintBorder" v-if="searchText === ''" aria-hidden="true"
+        >/</kbd
+      >
     </div>
     <!-- Entries -->
     <div
       v-dragula
       drake="entryDrake"
-      v-on:keydown.down="focusNextEntry()"
-      v-on:keydown.right="focusNextEntry()"
-      v-on:keydown.up="focusLastEntry()"
-      v-on:keydown.left="focusLastEntry()"
+      v-on:keydown.down="focusEntry($event, false)"
+      v-on:keydown.right="focusEntry($event, false)"
+      v-on:keydown.up="focusEntry($event, true)"
+      v-on:keydown.left="focusEntry($event, true)"
     >
       <EntryComponent
         v-for="entry in entries"
         :key="entry.hash"
-        v-bind:filtered="!entry.pinned && !isMatchedEntry(entry)"
-        v-bind:notSearched="!isSearchedEntry(entry)"
+        v-show="isEditing || isEntryVisible(entry)"
         v-bind:entry="entry"
-        v-bind:tabindex="getTabindex(entry)"
+        v-bind:tabindex="entry === firstVisibleEntry ? 0 : -1"
       />
       <div class="no-entry" v-if="entries.length === 0 && initComplete">
         <IconKey />
         <p>
           {{ i18n.no_entires }}
-          <a href="#" v-on:click="openLink('https://otp.ee/quickstart')">{{
+          <a href="https://otp.ee/quickstart" target="_blank" rel="noopener">{{
             i18n.learn_more
           }}</a>
         </p>
       </div>
+      <p
+        class="no-entry"
+        v-else-if="isNova && !isEditing && searchText && !firstVisibleEntry"
+      >
+        {{ i18n.no_matches }}
+      </p>
     </div>
   </div>
 </template>
 <script lang="ts">
 import Vue from "vue";
-import { mapState, mapGetters } from "vuex";
+import { mapState } from "vuex";
 import { OTPEntry } from "../../models/otp";
 import { EntryStorage } from "../../models/storage";
 
 import EntryComponent from "./EntryComponent.vue";
 
-// import IconPlus from "../../../svg/plus.svg";
 import IconKey from "../../../svg/key-solid.svg";
 
-const computed: {
-  filter: () => boolean;
-  showSearch: () => boolean;
-  shouldFilter: () => boolean;
-  entries: () => OTPEntry[];
-} = {
-  ...mapState("accounts", ["filter", "showSearch", "initComplete"]),
-  ...mapGetters("accounts", ["shouldFilter", "entries"]),
-};
-
 export default Vue.extend({
+  props: { isNova: Boolean },
   data: function () {
     return {
       searchText: "",
     };
   },
-  computed,
-  methods: {
-    openLink(url: string) {
-      window.open(url, "_blank");
-      return;
+  computed: {
+    ...mapState("accounts", ["showSearch", "initComplete"]),
+    isEditing(): boolean {
+      return this.$store.state.style.style.isEditing;
     },
+    filter(): boolean {
+      return this.$store.state.accounts.filter;
+    },
+    shouldFilter(): boolean {
+      return this.$store.getters["accounts/shouldFilter"];
+    },
+    entries(): OTPEntry[] {
+      return this.$store.getters["accounts/entries"];
+    },
+    firstVisibleEntry(): OTPEntry | undefined {
+      return this.entries.find(this.isEntryVisible);
+    },
+  },
+  methods: {
     isMatchedEntry(entry: OTPEntry) {
       for (const hash of this.$store.getters["accounts/matchedEntries"]) {
         if (entry.hash === hash) {
@@ -117,65 +142,31 @@ export default Vue.extend({
           this.isMatchedEntry(entry))
       );
     },
-    getTabindex(entry: OTPEntry) {
-      const firstEntry = this.entries.find((entry) =>
-        this.isEntryVisible(entry)
-      );
-
-      return entry === firstEntry ? 0 : -1;
-    },
-    findNextEntryIndex(reverse: boolean) {
-      if (document.activeElement?.getAttribute("data-x-role") !== "entry") {
-        return -1;
+    focusEntry(event: KeyboardEvent, reverse: boolean) {
+      if (
+        !(event.target instanceof HTMLElement) ||
+        !event.target.matches(".entry-copy")
+      ) {
+        return;
       }
-
-      const activeIndex = Array.prototype.indexOf.call(
-        document.querySelectorAll(".entry"),
-        document.activeElement
-      );
-      if (activeIndex === -1) {
-        return -1;
+      const entries = Array.from(
+        document.querySelectorAll<HTMLButtonElement>(".entry-copy")
+      ).filter((entry) => entry.offsetParent !== null);
+      const position = entries.indexOf(event.target as HTMLButtonElement);
+      if (position === -1) {
+        return;
       }
-
-      // reverse modify origin array, and use slice() to make a clone first
-      const _entries = reverse ? this.entries.slice().reverse() : this.entries;
-
-      let nextIndex = _entries.findIndex(
-        (entry, index) =>
-          index >
-            (reverse ? this.entries.length - 1 - activeIndex : activeIndex) &&
-          this.isEntryVisible(entry)
-      );
-
-      if (nextIndex === -1) {
-        nextIndex = _entries.findIndex((entry) => this.isEntryVisible(entry));
-      }
-
-      return nextIndex;
-    },
-    focusNextEntry() {
-      const nextIndex = this.findNextEntryIndex(false);
-      document
-        .querySelector<HTMLLinkElement>(`.entry:nth-child(${nextIndex + 1})`)
-        ?.focus();
-    },
-    focusLastEntry() {
-      const lastIndex = this.entries.length - 1 - this.findNextEntryIndex(true);
-      document
-        .querySelector<HTMLLinkElement>(`.entry:nth-child(${lastIndex + 1})`)
-        ?.focus();
+      event.preventDefault();
+      entries[
+        (position + (reverse ? -1 : 1) + entries.length) % entries.length
+      ].focus();
     },
   },
   created() {
     // Don't drag if !isEditing
     this.$dragula.$service.options("entryDrake", {
-      invalid: () => {
-        if (!this.$store.state.style.style.isEditing) {
-          return true;
-        } else {
-          return false;
-        }
-      },
+      moves: (_entry: Element, _source: Element, handle: Element) =>
+        this.isEditing && handle.classList.contains("movehandle"),
     });
 
     // Update entry index if dragged
@@ -198,7 +189,6 @@ export default Vue.extend({
   },
   components: {
     EntryComponent,
-    // IconPlus,
     IconKey,
   },
 });

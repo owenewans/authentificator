@@ -1,0 +1,598 @@
+.theme-nova {
+  @include nova-tokens;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--nova-surface);
+  color: var(--nova-text);
+  font: 13px/1.5 var(--nova-font);
+  --nova-header-height: 52px;
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--nova-accent);
+    outline-offset: 2px;
+  }
+
+  a {
+    color: var(--nova-accent);
+  }
+
+  .header,
+  .subview-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--nova-header-height);
+    padding-inline: 8px;
+    border-block-end: 1px solid var(--nova-border);
+    line-height: 1.3;
+    text-align: start;
+  }
+
+  .main-header {
+    justify-content: space-between;
+    padding-inline-start: 16px;
+  }
+
+  .panel-title {
+    display: block;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .icon,
+  .counter,
+  .showqr,
+  .pin,
+  .deleteAction {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--nova-control-radius);
+    color: var(--nova-muted);
+
+    svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    &:is(button):hover,
+    &[aria-pressed="true"] {
+      color: var(--nova-text);
+      background: var(--nova-hover);
+    }
+
+    &:is(button):active {
+      background: var(--nova-active);
+    }
+  }
+
+  .header :is(#i-menu, #i-plus, #i-qr, #i-edit, #i-lock, #i-sync, #i-close),
+  #info #infoClose {
+    position: static;
+    width: 32px;
+    height: 32px;
+  }
+
+  #i-plus {
+    background: var(--nova-accent);
+    color: var(--nova-on-accent);
+
+    &:hover {
+      background: var(--nova-accent-hover);
+      color: var(--nova-on-accent);
+    }
+  }
+
+  #i-sync {
+    width: 20px;
+  }
+
+  #codes,
+  #menu #menuBody {
+    width: 100%;
+    height: calc(100% - var(--nova-header-height));
+    padding: 8px;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+
+  .main-panel {
+    height: 100%;
+  }
+
+  #codes {
+    &:hover {
+      overflow-y: auto;
+    }
+
+    &.edit {
+      #search,
+      #filter {
+        display: none;
+      }
+
+      .entry {
+        padding: 8px 68px 8px 8px;
+      }
+
+      .deleteAction,
+      .movehandle {
+        display: grid;
+        inset: 50% 4px auto auto;
+        transform: translateY(-50%);
+      }
+
+      .deleteAction {
+        color: var(--nova-danger);
+      }
+
+      .movehandle {
+        inset-inline-end: 36px;
+      }
+    }
+
+    #search,
+    #filter {
+      margin: 0 4px 8px;
+      height: 34px;
+      border-radius: var(--nova-control-radius);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    #filter {
+      width: calc(100% - 8px);
+      padding-inline: 12px;
+      background: var(--nova-hover);
+      color: var(--nova-text);
+    }
+
+    #search {
+      padding: 0;
+      background: var(--nova-field);
+      border: 1px solid var(--nova-border);
+
+      input {
+        position: relative;
+        padding-inline: 32px;
+        border-radius: inherit;
+        font: inherit;
+        color: var(--nova-text);
+      }
+    }
+
+    .search-icon,
+    #searchHintBorder {
+      display: block;
+      position: absolute;
+      inset-block: 0;
+      margin-block: auto;
+      width: 16px;
+      height: 16px;
+      color: var(--nova-muted);
+      pointer-events: none;
+    }
+
+    .search-icon {
+      inset-inline-start: 10px;
+    }
+
+    #searchHintBorder {
+      inset-inline-end: 10px;
+      inset-inline-start: auto;
+      border: 1px solid var(--nova-border);
+      border-radius: 4px;
+      line-height: 14px;
+      font-size: 11px;
+    }
+
+    .no-entry {
+      margin: 32px 16px;
+      color: var(--nova-muted);
+      font-size: 14px;
+
+      svg {
+        width: 24px;
+        height: 24px;
+        margin: 0 0 12px;
+        fill: var(--nova-accent);
+      }
+    }
+  }
+
+  .entry {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--nova-radius);
+  }
+
+  .entry-copy {
+    min-height: 72px;
+    padding: 8px 80px 8px 12px;
+    border-radius: inherit;
+
+    &:hover {
+      background: var(--nova-hover);
+    }
+
+    &:active {
+      background: var(--nova-active);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  .entry .issuer {
+    width: 100%;
+    color: var(--nova-text);
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .entry .account {
+    color: var(--nova-muted);
+    font-size: 12px;
+    font-weight: normal;
+  }
+
+  .entry .code {
+    width: 100%;
+    color: var(--nova-text);
+    font: 600 24px/1.3 ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+
+  #codes:not(.edit) .entry .code.timeout:not(.hotp) {
+    animation: none;
+    color: var(--nova-danger);
+  }
+
+  .entry .counter,
+  .entry .sector {
+    inset: auto 4px 4px auto;
+  }
+
+  .entry .sector {
+    width: 32px;
+    height: 28px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+      margin: 5px 7px;
+    }
+
+    circle {
+      r: 6px;
+      stroke-dasharray: 37.7;
+      stroke-width: 2px;
+      stroke: var(--nova-accent);
+      animation-name: nova-timer;
+    }
+
+    .sector-track {
+      display: inline;
+      stroke: var(--nova-border);
+      animation: none;
+    }
+  }
+
+  .entry .pin,
+  .entry .showqr {
+    inset: 4px 4px auto auto;
+    opacity: 1;
+  }
+
+  .entry .showqr {
+    inset-inline-end: 38px;
+  }
+
+  .entry .pin[aria-pressed="true"] {
+    color: var(--nova-accent);
+  }
+
+  .entry .counter:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .entry .issuerEdit input {
+    height: 30px;
+    width: 100%;
+    display: block;
+    margin: 0 0 4px;
+    padding-inline: 8px;
+    outline-offset: 1px;
+  }
+
+  .movehandle {
+    place-items: center;
+    width: 28px;
+    height: 32px;
+    line-height: normal;
+    color: var(--nova-muted);
+
+    svg {
+      width: 14px;
+      fill: currentColor;
+    }
+  }
+
+  #menu,
+  #info {
+    background: var(--nova-surface);
+  }
+
+  #menu .menuList {
+    margin: 0;
+    padding: 4px 0;
+    border: 0;
+
+    & + .menuList {
+      border-block-start: 1px solid var(--nova-border);
+    }
+
+    .menu-item {
+      grid-template-columns: 16px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      min-height: 36px;
+      padding: 8px;
+      border-radius: var(--nova-radius);
+      color: var(--nova-text);
+      font: inherit;
+      text-align: start;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+
+      svg {
+        fill: var(--nova-muted);
+      }
+
+      &:hover {
+        background: var(--nova-hover);
+      }
+
+      &:active {
+        background: var(--nova-active);
+      }
+    }
+  }
+
+  #version {
+    color: var(--nova-muted);
+    font-size: 12px;
+  }
+
+  #info {
+    width: 100%;
+    height: 100%;
+    left: 0;
+    padding: 0;
+
+    &.show,
+    &.fadein,
+    &.fadeout {
+      top: 0;
+    }
+
+    &.fadein {
+      animation: fadeshow 0.15s ease-out;
+    }
+
+    &.fadeout {
+      animation: fadehide 0.12s ease-in;
+    }
+
+    .info-header {
+      padding-inline-start: 16px;
+
+      &:has(button) {
+        padding-inline-start: 8px;
+      }
+    }
+
+    #infoContent {
+      height: calc(100% - var(--nova-header-height));
+      padding: 12px 16px;
+      scrollbar-width: thin;
+    }
+
+    .text,
+    label {
+      margin: 0 0 6px;
+    }
+
+    .control-group {
+      gap: 8px;
+      min-height: 42px;
+      border-block-end: 1px solid var(--nova-border);
+
+      .combo-label,
+      select,
+      .checkbox {
+        margin: 0;
+        font-size: inherit;
+      }
+
+      select {
+        width: auto;
+        max-width: 58%;
+        min-height: 32px;
+      }
+
+      input[type="checkbox"] {
+        appearance: auto;
+        width: 16px;
+        height: 16px;
+        margin-inline-end: 4px;
+        accent-color: var(--nova-accent);
+        outline-offset: 2px;
+
+        &::before,
+        &::after {
+          content: none;
+        }
+      }
+    }
+
+    .warning {
+      color: var(--nova-danger);
+    }
+
+    #security-save,
+    #security-remove {
+      margin: 4px;
+    }
+
+    .badInput input {
+      border-color: var(--nova-danger);
+    }
+  }
+
+  .input,
+  #info .control-group select,
+  .entry .issuerEdit input {
+    border: 1px solid var(--nova-border);
+    border-radius: 8px;
+    background: var(--nova-field);
+    color: var(--nova-text);
+    font: inherit;
+  }
+
+  .input {
+    width: 100%;
+    min-height: 34px;
+    margin: 0 0 12px;
+    padding: 6px 10px;
+  }
+
+  .button,
+  .button-small {
+    min-height: 36px;
+    width: 100%;
+    margin: 6px 0;
+    padding: 8px 12px;
+    border: 1px solid var(--nova-border);
+    border-radius: var(--nova-control-radius);
+    background: var(--nova-field);
+    color: var(--nova-text);
+    font: inherit;
+    font-weight: 600;
+
+    &:hover {
+      background: var(--nova-hover);
+    }
+
+    &:active {
+      background: var(--nova-active);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  .button-small {
+    width: auto;
+    min-width: 72px;
+  }
+
+  #notification {
+    inset: auto 16px 12px;
+    width: auto;
+    height: auto;
+    padding: 8px 12px;
+    border: 1px solid var(--nova-border);
+    border-radius: var(--nova-control-radius);
+    background: var(--nova-field);
+    color: var(--nova-text);
+    font-size: 13px;
+    line-height: 1.4;
+    visibility: hidden;
+    pointer-events: none;
+
+    &.fadein,
+    &.fadeout {
+      visibility: visible;
+    }
+  }
+
+  .message-box {
+    inset: 50% 16px auto;
+    transform: translateY(-50%);
+    width: auto;
+    max-height: calc(100% - 32px);
+    overflow: auto;
+    padding: 16px;
+    border: 1px solid var(--nova-border);
+    border-radius: var(--nova-radius);
+    background: var(--nova-surface);
+    box-shadow: 0 4px 16px #0003;
+  }
+
+  #qr,
+  #overlay {
+    background-color: #0006;
+  }
+
+  #qr {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    image-rendering: pixelated;
+    border: 24px solid transparent;
+    background-origin: padding-box;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #menu,
+    #info:is(.fadein, .fadeout),
+    #qr,
+    #notification {
+      animation: none;
+    }
+
+    .entry .sector circle:not(.sector-track) {
+      animation: none;
+      stroke-dashoffset: calc(var(--nova-timer-offset) * 1.5);
+    }
+  }
+
+  @media (forced-colors: active) {
+    #i-plus {
+      border: 1px solid ButtonText;
+    }
+  }
+}
+
+@keyframes nova-timer {
+  to {
+    stroke-dashoffset: 37.7;
+  }
+}

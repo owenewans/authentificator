@@ -1,17 +1,31 @@
 <template>
   <div>
     <!-- MESSAGE -->
-    <div class="message-box" v-show="message.length && messageIdle">
-      <div>{{ message.length ? message[0] : "" }}</div>
-      <a-button type="small" @click="closeAlert()">{{ i18n.ok }}</a-button>
+    <div
+      class="message-box"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="alert-text"
+      v-show="message.length && messageIdle && confirmMessage === ''"
+    >
+      <div id="alert-text">{{ message.length ? message[0] : "" }}</div>
+      <a-button class="dismiss-message" type="small" @click="closeAlert()">{{
+        i18n.ok
+      }}</a-button>
     </div>
 
     <!-- CONFIRM -->
-    <div class="message-box" v-show="confirmMessage !== ''">
-      <div>{{ confirmMessage }}</div>
+    <div
+      class="message-box"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-text"
+      v-show="confirmMessage !== ''"
+    >
+      <div id="confirm-text">{{ confirmMessage }}</div>
       <div class="buttons">
         <a-button type="small" @click="confirmOK()">{{ i18n.yes }}</a-button>
-        <a-button type="small" @click="confirmCancel()">
+        <a-button class="dismiss-message" type="small" @click="confirmCancel()">
           {{ i18n.no }}
         </a-button>
       </div>

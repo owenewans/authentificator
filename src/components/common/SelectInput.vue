@@ -2,6 +2,7 @@
   <div class="control-group">
     <label class="combo-label" style="margin: 20px 10px">{{ label }}</label>
     <select
+      :aria-label="label"
       style="margin: 20px 10px"
       :value="value"
       :disabled="disabled"

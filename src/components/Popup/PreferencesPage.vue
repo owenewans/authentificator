@@ -5,6 +5,7 @@
       v-model="theme"
       style="margin-left: 10px"
     >
+      <option v-if="isFirefox" value="nova">Nova</option>
       <option value="normal">{{ i18n.theme_light }}</option>
       <option value="dark">{{ i18n.theme_dark }}</option>
       <option value="simple">{{ i18n.theme_simple }}</option>
@@ -67,6 +68,9 @@ import { UserSettings } from "../../models/settings";
 
 export default Vue.extend({
   computed: {
+    isFirefox(): boolean {
+      return isFirefox;
+    },
     zoom: {
       get(): number {
         return this.$store.state.menu.zoom;

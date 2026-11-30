@@ -1,11 +1,18 @@
 <template>
   <div id="info">
-    <div
-      id="infoClose"
-      v-if="!(info === 'EnterPasswordPage' || info === 'LoadingPage')"
-      v-on:click="hideInfo()"
-    >
-      <IconXCircle />
+    <div class="subview-header info-header">
+      <button
+        type="button"
+        class="icon"
+        id="infoClose"
+        v-if="info !== 'EnterPasswordPage' && info !== 'LoadingPage'"
+        v-bind:title="i18n.back"
+        v-bind:aria-label="i18n.back"
+        v-on:click="hideInfo()"
+      >
+        <IconArrowLeft />
+      </button>
+      <h2 class="panel-title">{{ title }}</h2>
     </div>
     <component v-bind:is="info" id="infoContent"></component>
   </div>
@@ -13,7 +20,7 @@
 <script lang="ts">
 import Vue from "vue";
 
-import IconXCircle from "../../../svg/x-circle.svg";
+import IconArrowLeft from "../../../svg/arrow-left.svg";
 
 import AddAccountPage from "./AddAccountPage.vue";
 import AddMethodPage from "./AddMethodPage.vue";
@@ -29,8 +36,23 @@ import LoadingPage from "./LoadingPage.vue";
 
 export default Vue.extend({
   computed: {
-    info: function () {
+    info(): string {
       return this.$store.state.currentView.info;
+    },
+    title(): string {
+      const titles: Record<string, string> = {
+        AddAccountPage: this.i18n.add_secret,
+        AddMethodPage: this.i18n.add_code,
+        SetPasswordPage: this.i18n.security,
+        EnterPasswordPage: this.i18n.phrase,
+        BackupPage: this.i18n.backup,
+        DropboxPage: "Dropbox",
+        DrivePage: "Google Drive",
+        OneDrivePage: "OneDrive",
+        PreferencesPage: this.i18n.resize_popup_page,
+        AdvisorPage: this.i18n.advisor,
+      };
+      return titles[this.info] || "";
     },
   },
   methods: {
@@ -39,7 +61,7 @@ export default Vue.extend({
     },
   },
   components: {
-    IconXCircle,
+    IconArrowLeft,
     AddAccountPage,
     AddMethodPage,
     SetPasswordPage,

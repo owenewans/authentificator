@@ -1,88 +1,113 @@
 <template>
-  <a
-    role="button"
-    data-x-role="entry"
-    v-bind:tabindex="tabindex"
-    v-bind:class="{
-      entry: true,
-      pinnedEntry: entry.pinned,
-      'no-copy': noCopy(entry.code),
-    }"
-    v-on:click="copyCode(entry)"
-    v-on:keydown.enter="copyCode(entry)"
+  <div
+    class="entry"
+    v-bind:class="{ pinnedEntry: entry.pinned, 'no-copy': noCopy(entry.code) }"
   >
-    <div class="deleteAction" v-on:click="removeEntry(entry)">
-      <IconMinusCircle />
-    </div>
-    <div
-      class="sector"
-      v-if="entry.type !== OTPType.hotp && entry.type !== OTPType.hhex"
-      v-show="sectorStart"
+    <button
+      v-if="!style.isEditing"
+      type="button"
+      class="entry-copy"
+      v-bind:tabindex="tabindex"
+      v-bind:title="noCopy(entry.code) ? undefined : i18n.copy_code"
+      v-on:click="copyCode(entry)"
     >
-      <svg viewBox="0 0 16 16">
-        <circle
-          cx="8"
-          cy="8"
-          r="4"
-          v-bind:style="{
-            animationDuration: entry.period + 's',
-            animationDelay: (sectorOffset % entry.period) + 's',
-          }"
+      <span class="issuer" v-if="entry.issuer">
+        {{
+          entry.issuer.split("::")[0] +
+          (theme === "compact" ? ` (${entry.account})` : "")
+        }}
+      </span>
+      <span
+        v-bind:class="{
+          code: true,
+          hotp: isCounter,
+          timeout: !isCounter && entry.period - (second % entry.period) < 5,
+        }"
+        >{{ showCode(entry.code) }}</span
+      >
+      <span class="issuer account" v-if="entry.account">{{
+        entry.account
+      }}</span>
+    </button>
+    <template v-else>
+      <div class="issuerEdit">
+        <input
+          v-bind:placeholder="i18n.issuer"
+          v-bind:aria-label="i18n.issuer"
+          type="text"
+          v-model="entry.issuer"
+          v-on:change="entry.update(encryption)"
         />
-      </svg>
-    </div>
-    <div
-      v-bind:class="{ counter: true, disabled: style.hotpDiabled }"
-      v-if="entry.type === OTPType.hotp || entry.type === OTPType.hhex"
-      v-on:click="nextCode(entry)"
-    >
-      <IconRedo />
-    </div>
-    <div class="issuer">
-      {{
-        entry.issuer.split("::")[0] +
-        (theme === "compact" ? ` (${entry.account})` : "")
-      }}
-    </div>
-    <div class="issuerEdit">
-      <input
-        v-bind:placeholder="i18n.issuer"
-        type="text"
-        v-model="entry.issuer"
-        v-on:change="entry.update(encryption)"
-      />
-    </div>
-    <div
-      v-bind:class="{
-        code: true,
-        hotp: entry.type === OTPType.hotp || entry.type === OTPType.hhex,
-        timeout: entry.period - (second % entry.period) < 5,
-      }"
-      v-html="style.isEditing ? showBulls(entry) : showCode(entry.code)"
-    ></div>
-    <div class="issuer account">{{ entry.account }}</div>
-    <div class="issuerEdit">
-      <input
-        v-bind:placeholder="i18n.accountName"
-        type="text"
-        v-model="entry.account"
-        v-on:change="entry.update(encryption)"
-      />
-    </div>
-    <div
-      class="showqr"
-      v-if="shouldShowQrIcon(entry)"
-      v-on:click.stop="showQr(entry)"
-    >
-      <IconQr />
-    </div>
-    <div class="pin" v-on:click.stop="pin(entry)">
-      <IconPin />
-    </div>
-    <div class="movehandle">
-      <IconBars />
-    </div>
-  </a>
+        <input
+          v-bind:placeholder="i18n.accountName"
+          v-bind:aria-label="i18n.accountName"
+          type="text"
+          v-model="entry.account"
+          v-on:change="entry.update(encryption)"
+        />
+      </div>
+      <div class="code" v-if="theme !== 'nova'">{{ showBulls(entry) }}</div>
+      <button
+        type="button"
+        class="deleteAction"
+        v-bind:title="i18n.remove"
+        v-bind:aria-label="i18n.remove"
+        v-on:click="removeEntry(entry)"
+      >
+        <IconMinusCircle />
+      </button>
+      <div class="movehandle" aria-hidden="true"><IconBars /></div>
+    </template>
+    <template v-if="!style.isEditing">
+      <div class="sector" v-if="!isCounter && sectorStart" aria-hidden="true">
+        <svg viewBox="0 0 16 16">
+          <circle class="sector-track" cx="8" cy="8" r="6" />
+          <circle
+            cx="8"
+            cy="8"
+            r="4"
+            v-bind:style="{
+              animationDuration: entry.period + 's',
+              animationDelay: (sectorOffset % entry.period) + 's',
+              '--nova-timer-offset':
+                (25.13 * (second % entry.period)) / entry.period,
+            }"
+          />
+        </svg>
+      </div>
+      <button
+        type="button"
+        class="counter"
+        v-if="isCounter"
+        v-bind:disabled="style.hotpDisabled"
+        v-bind:title="i18n.next_code"
+        v-bind:aria-label="i18n.next_code"
+        v-on:click="nextCode(entry)"
+      >
+        <IconRedo />
+      </button>
+      <button
+        type="button"
+        class="showqr"
+        v-if="shouldShowQrIcon(entry)"
+        v-bind:title="i18n.show_qr"
+        v-bind:aria-label="i18n.show_qr"
+        v-on:click="showQr(entry)"
+      >
+        <IconQr />
+      </button>
+      <button
+        type="button"
+        class="pin"
+        v-bind:title="entry.pinned ? i18n.unpin_account : i18n.pin_account"
+        v-bind:aria-label="i18n.pin_account"
+        v-bind:aria-pressed="entry.pinned"
+        v-on:click="pin(entry)"
+      >
+        <IconPin />
+      </button>
+    </template>
+  </div>
 </template>
 <script lang="ts">
 import Vue from "vue";
@@ -110,7 +135,11 @@ const computedPrototype = [
   mapState("menu", ["theme"]),
 ];
 
-let computed = {};
+const computed = {
+  isCounter(this: Vue & { entry: OTPEntry }) {
+    return this.entry.type === OTPType.hotp || this.entry.type === OTPType.hhex;
+  },
+};
 
 for (const module of computedPrototype) {
   Object.assign(computed, module);
@@ -144,7 +173,7 @@ export default Vue.extend({
       } else if (code === CodeState.Invalid) {
         return this.i18n.invalid;
       } else {
-        return code;
+        return code.replace(/&bull;/g, "•");
       }
     },
     showBulls(entry: OTPEntry) {
@@ -154,11 +183,7 @@ export default Vue.extend({
         return this.i18n.invalid;
       }
 
-      if (entry.code.startsWith("&bull;")) {
-        return entry.code;
-      }
-
-      return new Array(entry.digits).fill("&bull;").join("");
+      return "•".repeat(entry.digits);
     },
     async removeEntry(entry: OTPEntry) {
       if (
@@ -184,7 +209,7 @@ export default Vue.extend({
       return;
     },
     async nextCode(entry: OTPEntry) {
-      if (this.$store.state.style.hotpDisabled) {
+      if (this.$store.state.style.style.hotpDisabled) {
         return;
       }
       this.$store.commit("style/toggleHotpDisabled");
